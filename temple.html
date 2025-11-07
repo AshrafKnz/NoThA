@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoThA Runner - لعبة المغامرة المثيرة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #e74c3c, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        #canvas {
+            border: 3px solid #34495e;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .instructions {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: right;
+            border-right: 5px solid #3498db;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .instructions li {
+            padding: 8px 0;
+            font-size: 1.1em;
+            color: #34495e;
+        }
+        
+        .instructions li:before {
+            content: "🎮 ";
+            margin-left: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-fullscreen {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .btn-sound {
+            background: linear-gradient(45deg, #27ae60, #229954);
+        }
+        
+        .mobile-warning {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .feature {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .mobile-warning {
+                display: block;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 NoThA Runner 🎮</h1>
+            <p class="subtitle">لعبة المغامرة والسرعة - تحدّي مهاراتك!</p>
+        </div>
+        
+        <div class="mobile-warning">
+            📱 <strong>ملاحظة للهواتف:</strong> استخدم زر القفز على الشاشة أو اضغط على أي مكان للقفز
+        </div>
+        
+        <div class="game-container">
+            <div class="loading" id="loading">
+                <p>جاري تحميل اللعبة...</p>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <p id="loading-text">الرجاء الانتظار</p>
+            </div>
+            <canvas id="canvas" width="480" height="800" style="display: none;"></canvas>
+        </div>
+        
+        <div class="instructions">
+            <h3>🎯 طريقة اللعب:</h3>
+            <ul>
+                <li>اضغط <strong>SPACE</strong> أو <strong>زر القفز</strong> للقفز</li>
+                <li>اضغط <strong>مرتين</strong> للقفز المزدوج</li>
+                <li>تجنب <strong>العوائق</strong> الحمراء</li>
+                <li>اجمع <strong>العملات الذهبية</strong> لزيادة النقاط</li>
+                <li>كلما تقدمت في المستويات تزداد <strong>الصعوبة</strong></li>
+            </ul>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">⭐</div>
+                <h4>نظام النقاط</h4>
+                <p>سجل أعلى نتيجة وتحدى أصدقاءك</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌙</div>
+                <h4>مستويات متعددة</h4>
+                <p>خلفيات متغيرة مع تقدم المستويات</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎵</div>
+                <h4>مؤثرات صوتية</h4>
+                <p>أصوات واقعية للقفز وجمع العملات</p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-fullscreen" onclick="toggleFullscreen()">
+                📺 ملء الشاشة
+            </button>
+            <button class="btn btn-sound" onclick="toggleSound()">
+                🔊 الصوت
+            </button>
+            <button class="btn" onclick="showInstructions()">
+                ❓ المساعدة
+            </button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2024 NoThA Runner - تم التطوير بواسطه AshrafKnz</p>
+        <p>العبة تعمل على جميع المتصفحات الحديثة</p>
+    </footer>
+
+    <script>
+        // عناصر DOM
+        const canvas = document.getElementById('canvas');
+        const loading = document.getElementById('loading');
+        const progress = document.getElementById('progress');
+        const loadingText = document.getElementById('loading-text');
+        
+        // محاكاة شريط التقدم
+        let progressValue = 0;
+        const progressInterval = setInterval(() => {
+            progressValue += Math.random() * 10;
+            if (progressValue >= 100) {
+                progressValue = 100;
+                clearInterval(progressInterval);
+                loadingText.textContent = 'جاهز للعب!';
+                setTimeout(() => {
+                    loading.style.display = 'none';
+                    canvas.style.display = 'block';
+                }, 1000);
+            }
+            progress.style.width = progressValue + '%';
+        }, 200);
+        
+        // دوال التحكم
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`خطأ في ملء الشاشة: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+        
+        function toggleSound() {
+            const btn = event.target;
+            if (btn.textContent.includes('🔊')) {
+                btn.textContent = '🔇 الصوت';
+                // كتم الصوت
+            } else {
+                btn.textContent = '🔊 الصوت';
+                // تشغيل الصوت
+            }
+        }
+        
+        function showInstructions() {
+            alert('NoThA Runner - تعليمات اللعب:\n\n• SPACE/النقر: القفز\n• SPACE مزدوج: القفز المزدوج\n• تجنب العوائق الحمراء\n• اجمع العملات الذهبية\n• كل 20 نقطة = مستوى جديد');
+        }
+        
+        // دعم اللمس للهواتف
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            // إرسال حدث قفز للعبة
+            if (typeof pygame !== 'undefined') {
+                // إرسال حدث مسافة للعبة
+            }
+        });
+        
+        // الكشف عن الهواتف
+        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+            document.querySelector('.mobile-warning').style.display = 'block';
+        }
+        
+        // تحديث حجم Canvas ليتناسب مع الشاشة
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const containerWidth = container.clientWidth;
+            const aspectRatio = 480 / 800;
+            
+            if (containerWidth < 480) {
+                canvas.style.width = containerWidth + 'px';
+                canvas.style.height = (containerWidth / aspectRatio) + 'px';
+            } else {
+                canvas.style.width = '480px';
+                canvas.style.height = '800px';
+            }
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    </script>
+</body>
+</html>
